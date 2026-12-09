@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LingPhil Research Chat — Linguistics & Philosophy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Source+Sans+3:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app" id="app">
+  <aside class="sidebar">
+    <header class="sidebar__brand">
+      <span class="sidebar__logo" aria-hidden="true">◈</span>
+      <div>
+        <h1 class="sidebar__title">LingPhil Chat</h1>
+        <p class="sidebar__subtitle">Linguistics &amp; philosophical studies</p>
+      </div>
+    </header>
+
+    <section class="sidebar__section">
+      <h2 class="sidebar__heading">Quick prompts</h2>
+      <ul class="prompt-list" role="list">
+        <li>
+          <button type="button" class="prompt-chip" data-prompt="Help me sharpen my topic into 2–3 precise research questions (linguistics or philosophy). Topic: ">
+            Research questions
+          </button>
+        </li>
+        <li>
+          <button type="button" class="prompt-chip" data-prompt="Suggest search keywords, databases, and classic readings for this topic in linguistics/philosophy. Topic: ">
+            Literature &amp; sources
+          </button>
+        </li>
+        <li>
+          <button type="button" class="prompt-chip" data-prompt="Summarize the passage below, map its main argument, and list strengths, limits, and follow-up questions. Text: ">
+            Summarize &amp; critique
+          </button>
+        </li>
+        <li>
+          <button type="button" class="prompt-chip" data-prompt="Build an argument outline: thesis, premises, anticipated objections, and replies. My claim: ">
+            Argument map
+          </button>
+        </li>
+        <li>
+          <button type="button" class="prompt-chip" data-prompt="Propose a theoretical framing (e.g. syntax, semantics/pragmatics, phonology, or epistemology, metaphysics, ethics) for this project. Topic: ">
+            Theory &amp; framework
+          </button>
+        </li>
+        <li>
+          <button type="button" class="prompt-chip" data-prompt="Polish this paragraph for a linguistics or philosophy journal: tighten logic, flag claims that need citations as [?], and note unclear terms. Draft: ">
+            Academic writing
+          </button>
+        </li>
+      </ul>
+    </section>
+
+    <section class="sidebar__section sidebar__section--grow">
+      <h2 class="sidebar__heading">Research notes</h2>
+      <label class="visually-hidden" for="research-topic">Current research topic</label>
+      <textarea
+        id="research-topic"
+        class="research-topic"
+        rows="4"
+        placeholder="Thesis topic, subfield, key authors, deadlines — used as context in replies."
+      ></textarea>
+    </section>
+
+    <footer class="sidebar__footer">
+      <button type="button" class="btn btn--ghost" id="btn-settings" aria-haspopup="dialog">
+        API settings
+      </button>
+      <button type="button" class="btn btn--ghost" id="btn-export">
+        Export chat
+      </button>
+      <button type="button" class="btn btn--ghost btn--danger" id="btn-clear">
+        Clear chat
+      </button>
+    </footer>
+  </aside>
+
+  <main class="chat">
+    <header class="chat__header">
+      <div class="status" id="api-status">
+        <span class="status__dot" aria-hidden="true"></span>
+        <span id="api-status-text">Offline guide mode</span>
+      </div>
+    </header>
+
+    <div class="chat__messages" id="messages" role="log" aria-live="polite" aria-relevant="additions">
+      <article class="message message--assistant welcome">
+        <div class="message__avatar" aria-hidden="true">φ</div>
+        <div class="message__bubble">
+          <p>Welcome to <strong>LingPhil Research Chat</strong>.</p>
+          <p>I support work in <strong>linguistics</strong> (theory, description, psycholinguistics, sociolinguistics) and <strong>philosophy</strong> (logic, language, mind, metaphysics, ethics, history of philosophy).</p>
+          <ul class="welcome__tips">
+            <li>Use <em>Quick prompts</em> on the left, or type your question below.</li>
+            <li>Add <strong>API settings</strong> with an OpenAI-compatible key for full LLM answers.</li>
+            <li>Without a key, you still get field-specific checklists and templates.</li>
+          </ul>
+        </div>
+      </article>
+    </div>
+
+    <form class="composer" id="composer" autocomplete="off">
+      <label class="visually-hidden" for="user-input">Message</label>
+      <textarea
+        id="user-input"
+        name="message"
+        rows="1"
+        placeholder="Ask about arguments, literature, methods, or writing… (Shift+Enter for new line)"
+        required
+      ></textarea>
+      <button type="submit" class="btn btn--primary" id="btn-send" aria-label="Send">
+        <span class="send-icon" aria-hidden="true">↑</span>
+      </button>
+    </form>
+  </main>
+  </div>
+
+  <dialog class="modal" id="settings-dialog" aria-labelledby="settings-title">
+    <form method="dialog" class="modal__inner" id="settings-form">
+      <header class="modal__header">
+        <h2 id="settings-title">API settings</h2>
+        <button type="button" class="modal__close" id="settings-close" aria-label="Close">×</button>
+      </header>
+      <p class="modal__hint">
+        Uses an OpenAI-compatible API. Your key is stored only in this browser&apos;s <code>localStorage</code>.
+      </p>
+      <label class="field">
+        <span class="field__label">API Base URL</span>
+        <input type="url" id="api-base" placeholder="https://api.openai.com/v1" />
+      </label>
+      <label class="field">
+        <span class="field__label">API Key</span>
+        <input type="password" id="api-key" placeholder="sk-…" autocomplete="off" />
+      </label>
+      <label class="field">
+        <span class="field__label">Model</span>
+        <input type="text" id="api-model" placeholder="gpt-4o-mini" />
+      </label>
+      <footer class="modal__actions">
+        <button type="button" class="btn btn--ghost" id="settings-cancel">Cancel</button>
+        <button type="submit" class="btn btn--primary" value="save">Save</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

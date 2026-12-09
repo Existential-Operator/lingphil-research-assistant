@@ -1,0 +1,22 @@
+{
+  "name": "lingphil-research-chat",
+  "version": "1.0.0",
+  "private": true,
+  "description": "LingPhil Research Assistant — Scopus search, OpenAI chat & PDF analysis",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "verify": "node scripts/verify-stage2.js",
+    "sep:install": "npm install --prefix sep-api",
+    "sep:start": "npm start --prefix sep-api"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "express": "^4.21.0",
+    "multer": "^1.4.5-lts.1",
+    "openai": "^4.104.0"
+  }
+}

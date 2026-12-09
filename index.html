@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LingPhil Research Chat — Linguistics, Philosophy &amp; Mathematics</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Source+Sans+3:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app" id="app">
+    <aside class="sidebar">
+      <header class="sidebar__brand">
+        <span class="sidebar__logo" aria-hidden="true">◈</span>
+        <div>
+          <h1 class="sidebar__title">LingPhil Chat</h1>
+          <p class="sidebar__subtitle">Linguistics, philosophy &amp; mathematics</p>
+        </div>
+      </header>
+
+      <nav class="main-nav" aria-label="Main sections">
+        <button type="button" class="main-nav__btn main-nav__btn--active" data-tab="chat" aria-selected="true">Chat</button>
+        <button type="button" class="main-nav__btn" data-tab="search" aria-selected="false">Paper Search</button>
+        <button type="button" class="main-nav__btn" data-tab="pdf" aria-selected="false">PDF Analysis</button>
+        <button type="button" class="main-nav__btn" data-tab="saved" aria-selected="false">Saved Papers</button>
+      </nav>
+
+      <section class="sidebar__section sidebar__section--subject">
+        <h2 class="sidebar__heading">Subject</h2>
+        <label class="visually-hidden" for="subject-select">Research subject</label>
+        <select id="subject-select" class="subject-select">
+          <option value="linguistics">Linguistics</option>
+          <option value="philosophy">Philosophy</option>
+          <option value="mathematics">Mathematics</option>
+          <option value="interdisciplinary" selected>Interdisciplinary</option>
+        </select>
+        <p class="subject-hint">Guides chat replies and PDF analysis.</p>
+      </section>
+
+      <section class="sidebar__section sidebar__section--notes">
+        <h2 class="sidebar__heading">Research notes</h2>
+        <label class="visually-hidden" for="research-topic">Current research topic</label>
+        <textarea
+          id="research-topic"
+          class="research-topic"
+          rows="4"
+          placeholder="Thesis topic, subfield, key authors, deadlines — sent as chat context."
+        ></textarea>
+      </section>
+
+      <section class="sidebar__section sidebar__section--prompts" id="sidebar-prompts">
+        <h2 class="sidebar__heading">Quick prompts</h2>
+        <ul class="prompt-list" role="list" id="prompt-list">
+          <li data-subjects="linguistics,philosophy,interdisciplinary">
+            <button type="button" class="prompt-chip" data-prompt="Help me sharpen my topic into 2–3 precise research questions (linguistics or philosophy). Topic: ">
+              Research questions
+            </button>
+          </li>
+          <li data-subjects="linguistics,philosophy,interdisciplinary">
+            <button type="button" class="prompt-chip" data-prompt="Suggest search keywords, databases, and classic readings for this topic in linguistics/philosophy. Topic: ">
+              Literature &amp; sources
+            </button>
+          </li>
+          <li data-subjects="linguistics,philosophy,interdisciplinary">
+            <button type="button" class="prompt-chip" data-prompt="Summarize the passage below, map its main argument, and list strengths, limits, and follow-up questions. Text: ">
+              Summarize &amp; critique
+            </button>
+          </li>
+          <li data-subjects="linguistics,philosophy,interdisciplinary">
+            <button type="button" class="prompt-chip" data-prompt="Build an argument outline: thesis, premises, anticipated objections, and replies. My claim: ">
+              Argument map
+            </button>
+          </li>
+          <li data-subjects="linguistics,philosophy,interdisciplinary">
+            <button type="button" class="prompt-chip" data-prompt="Propose a theoretical framing (e.g. syntax, semantics/pragmatics, phonology, or epistemology, metaphysics, ethics) for this project. Topic: ">
+              Theory &amp; framework
+            </button>
+          </li>
+          <li data-subjects="linguistics,philosophy,interdisciplinary">
+            <button type="button" class="prompt-chip" data-prompt="Polish this paragraph for a linguistics or philosophy journal: tighten logic, flag claims that need citations as [?], and note unclear terms. Draft: ">
+              Academic writing
+            </button>
+          </li>
+          <li data-subjects="mathematics,interdisciplinary" hidden>
+            <button type="button" class="prompt-chip" data-prompt="Explain this mathematical concept step by step. State definitions and assumptions. Concept: ">
+              Math concept (step by step)
+            </button>
+          </li>
+          <li data-subjects="mathematics,interdisciplinary" hidden>
+            <button type="button" class="prompt-chip" data-prompt="Solve this problem and explain each step. Show work and state theorems used. Problem: ">
+              Solve &amp; explain
+            </button>
+          </li>
+          <li data-subjects="mathematics,interdisciplinary" hidden>
+            <button type="button" class="prompt-chip" data-prompt="Check this proof for gaps or unjustified steps. Distinguish proof from proof sketch. Proof: ">
+              Check a proof
+            </button>
+          </li>
+          <li data-subjects="mathematics,interdisciplinary" hidden>
+            <button type="button" class="prompt-chip" data-prompt="Explain this theorem, its assumptions, and how the proof proceeds. Theorem: ">
+              Theorem &amp; assumptions
+            </button>
+          </li>
+          <li data-subjects="mathematics,interdisciplinary" hidden>
+            <button type="button" class="prompt-chip" data-prompt="How does this mathematical idea connect to linguistics or philosophy? What must be justified before applying it? Idea: ">
+              Math ↔ lang / phil
+            </button>
+          </li>
+        </ul>
+      </section>
+
+      <footer class="sidebar__footer" id="sidebar-chat-actions">
+        <button type="button" class="btn btn--ghost" id="btn-export">Export chat</button>
+        <button type="button" class="btn btn--ghost btn--danger" id="btn-clear">Clear chat</button>
+      </footer>
+    </aside>
+
+    <main class="workspace">
+      <header class="workspace__header">
+        <div class="status" id="api-status">
+          <span class="status__dot" aria-hidden="true"></span>
+          <span id="api-status-text">Connecting…</span>
+        </div>
+      </header>
+
+      <section class="panel panel--active" id="panel-chat" data-panel="chat" aria-label="Chat">
+        <div class="chat__messages" id="messages" role="log" aria-live="polite" aria-relevant="additions">
+          <article class="message message--assistant welcome">
+            <div class="message__avatar" aria-hidden="true">φ</div>
+            <div class="message__bubble">
+              <p>Welcome to <strong>LingPhil Research Chat</strong>.</p>
+              <p>Chat and PDF analysis use <strong>OpenAI</strong> on your local server. Choose a <strong>Subject</strong> for linguistics, philosophy, mathematics, or interdisciplinary work.</p>
+              <ul class="welcome__tips">
+                <li>Equations render with <strong>KaTeX</strong> ($...$ and $$...$$).</li>
+                <li><em>Research notes</em> are included with each reply.</li>
+                <li>API keys stay in <code>.env</code> — not in the browser.</li>
+              </ul>
+            </div>
+          </article>
+        </div>
+        <form class="composer" id="composer" autocomplete="off">
+          <label class="visually-hidden" for="user-input">Message</label>
+          <textarea
+            id="user-input"
+            name="message"
+            rows="1"
+            placeholder="Ask about arguments, literature, methods, proofs, or writing… (Shift+Enter for new line)"
+            required
+          ></textarea>
+          <button type="submit" class="btn btn--primary" id="btn-send" aria-label="Send">
+            <span class="send-icon" aria-hidden="true">↑</span>
+          </button>
+        </form>
+      </section>
+
+      <section class="panel" id="panel-search" data-panel="search" aria-label="Paper Search" hidden>
+        <div class="panel__scroll">
+          <header class="panel__head">
+            <h2 class="panel__title">Paper Search</h2>
+            <p class="panel__lead">
+              Search bibliographic databases or <strong>arXiv</strong> preprints by keyword. Up to five results per source.
+            </p>
+          </header>
+          <form class="paper-search paper-search--main" id="paper-search-form" autocomplete="off">
+            <label class="field field--row" for="paper-source">
+              <span class="field__label">Database</span>
+              <select id="paper-source" class="subject-select paper-search__source">
+                <option value="scopus">Scopus</option>
+                <option value="semanticscholar">Semantic Scholar</option>
+                <option value="openalex">OpenAlex</option>
+                <option value="arxiv">arXiv</option>
+                <option value="sep" id="paper-source-sep" hidden disabled>SEP (unofficial)</option>
+                <option value="all" selected>All configured</option>
+              </select>
+            </label>
+            <label class="field field--row" for="paper-query">
+              <span class="field__label">Keywords</span>
+              <input
+                type="search"
+                id="paper-query"
+                class="paper-search__input"
+                placeholder="e.g. evidentiality, modal logic, algebraic topology"
+              />
+            </label>
+            <button type="submit" class="btn btn--primary" id="paper-search-btn">Search</button>
+          </form>
+          <p class="panel__status visually-hidden" id="paper-search-status" role="status" aria-live="polite"></p>
+          <ol class="paper-results paper-results--main" id="paper-results" aria-label="Paper search results"></ol>
+          <p class="paper-attribution muted" id="arxiv-attribution" hidden>
+            Metadata courtesy of
+            <a href="https://arxiv.org" target="_blank" rel="noopener noreferrer">arXiv.org</a>.
+            arXiv is a free distribution service and an open-access archive.
+            Use of the arXiv API is subject to the
+            <a href="https://info.arxiv.org/help/api/index.html" target="_blank" rel="noopener noreferrer">arXiv API terms of use</a>.
+          </p>
+          <aside class="sep-panel" id="sep-panel" aria-label="Stanford Encyclopedia of Philosophy">
+            <h3 class="sep-panel__title">Stanford Encyclopedia of Philosophy</h3>
+            <p class="sep-panel__note muted" id="sep-availability" role="status">
+              Checking unofficial SEP API availability…
+            </p>
+            <p class="sep-panel__disclaimer muted">
+              The optional SEP integration uses a third-party API
+              (<a href="https://github.com/writeonlycode/sep-api" target="_blank" rel="noopener noreferrer">sep-api on GitHub</a>,
+              <a href="https://writeonlycode.github.io/sep-api/" target="_blank" rel="noopener noreferrer">docs</a>),
+              not Stanford University. Official entries always live on
+              <a href="https://plato.stanford.edu/" target="_blank" rel="noopener noreferrer">plato.stanford.edu</a>.
+            </p>
+            <a
+              class="btn btn--ghost btn--compact"
+              id="sep-open-search"
+              href="https://plato.stanford.edu/search/search.html"
+              target="_blank"
+              rel="noopener noreferrer"
+            >Open SEP Search</a>
+          </aside>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-pdf" data-panel="pdf" aria-label="PDF Analysis" hidden>
+        <div class="panel__scroll">
+          <header class="panel__head">
+            <h2 class="panel__title">PDF Analysis</h2>
+            <p class="panel__lead">
+              Upload an academic PDF. <strong>Analyze PDF</strong> sends the file to OpenAI on your local server.
+              Summary shape follows your selected <strong>Subject</strong>. The PDF is not stored permanently.
+            </p>
+          </header>
+          <div class="pdf-upload">
+            <label class="field" for="pdf-file">
+              <span class="field__label">PDF file</span>
+              <input type="file" id="pdf-file" accept="application/pdf,.pdf" />
+            </label>
+            <p class="pdf-upload__filename" id="pdf-filename">No file selected</p>
+            <button type="button" class="btn btn--primary" id="pdf-analyze-btn" disabled>Analyze PDF</button>
+            <p class="panel__status visually-hidden" id="pdf-status" role="status" aria-live="polite"></p>
+          </div>
+          <div class="pdf-analysis" id="pdf-analysis" hidden>
+            <p class="pdf-analysis__pageref" id="pdf-page-ref-label"></p>
+            <div class="pdf-analysis__body" id="pdf-analysis-body"></div>
+            <button type="button" class="btn btn--ghost" id="pdf-save-btn">Save paper</button>
+            <p class="pdf-analysis__disclaimer">Saved records keep bibliographic notes and summaries only — not a copy of the PDF.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-saved" data-panel="saved" aria-label="Saved Papers" hidden>
+        <div class="panel__scroll">
+          <header class="panel__head">
+            <h2 class="panel__title">Saved Papers</h2>
+            <p class="panel__lead">
+              Your reading list (stored in this browser). Entries without a subject label are still shown.
+            </p>
+          </header>
+          <label class="field field--filter" for="saved-subject-filter">
+            <span class="field__label">Filter by subject</span>
+            <select id="saved-subject-filter" class="subject-select">
+              <option value="all">All subjects</option>
+              <option value="linguistics">Linguistics</option>
+              <option value="philosophy">Philosophy</option>
+              <option value="mathematics">Mathematics</option>
+              <option value="interdisciplinary">Interdisciplinary</option>
+              <option value="unlabeled">No subject label</option>
+            </select>
+          </label>
+          <p class="panel__status" id="saved-empty">No saved papers yet. Save from Scopus results or PDF analysis.</p>
+          <div class="saved-list" id="saved-list" aria-live="polite"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+  <script src="app.js?v=arxiv2" defer></script>
+</body>
+</html>
